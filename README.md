@@ -53,152 +53,76 @@
 > * `stable` : 안정화된 정기 배포 버전
 > * `latest` : 최신 배포 버전 (핫픽스 포함)
 
-### 2.32.2 (2026/11/13)
-#### 1. 곡률 평면 텍스처 밝기 오류 ([이슈 #626](https://github.com/EgisCorp/XDWorld/issues/626))
-  * `setCurvatureRect`로 생성한 평면에 텍스처를 올릴 때 색이 과하게 밝아져 하얗게 표출되던 문제를 수정했습니다.
+### 2.33.0 (2026/12/07)
+#### 1. 3D Tiles 클리핑 박스 지원
+- 3D Tiles 레이어에도 클리핑이 적용되도록 추가하였습니다.
+- 폴리곤은 객체 단위(`object.setClipping`)로 설정하지만, 3D Tiles는 타일이 시점에 따라 수시로 생성 · 해제되어 객체에 설정을 유지할 수 없으므로 레이어 단위로 적용합니다.
+```javascript
+layer.setTileClipping(true); // 3D Tiles 레이어에 클리핑 적용
+layer.setTileClippingAlpha(0.3); // 잔상 알파(0 지움 / 0~1 잔상 / 1 클리핑 안 함)
+```
+- 잔상은 가장 앞면 한 겹만 그려 내부 구조가 여러 겹 겹쳐 보이지 않습니다. 모든 면을 누적해 보려면 WBOIT를 사용합니다.
+```javascript
+Module.getOption().setEnableWBOIT(true);
+```
+- 잔상 알파값이 0인 경우에는 보이지 않는 면이 선택되지 않도록 수정했습니다.
 
-#### 2. 배경지도 성능 개선
-  - 엔진 구조와 다른 타일구조의 배경지도를 서비스할 경우 요청수가 많아지고 요청 레벨이 한 단계 높아져 글자가 잘안보이는 현상 발생.
-  - 요청수 9.23배 절약, 현재 레벨에 맞는 영상 요청으로 글자 해상도 개선.
+#### 2. 고지대 건물 레이어 미표시 현상 수정 [(이슈 #629)](https://github.com/EgisCorp/XDWorld/issues/629)
+  * 지형이 높은 지역에서 건물 레이어가 카메라 방향에 따라 사라지던 현상을 수정하였습니다.
 
+#### 3. glTF TEXCOORD_1 이상 지원 [(이슈 #630)](https://github.com/EgisCorp/XDWorld/issues/630)
+- glTF 재질의 baseColorTexture.texCoord 속성에 지정된 텍스처 좌표 세트를 따르도록 수정하였습니다.
 
-### 2.32.1 (2026/11/03)
-#### 1. 점광원 기능 추가
-  * 가로등, 조명 등 점광원을 지형과 건물에 비추는 기능이 추가되었습니다.
-  * `Module.getPointLightManager()`로 사용합니다. `setEnable(true)`로 켜고 `add`, `remove`, `setPosition`, `setColor`, `setIntensity`, `setRadius`로 광원을 관리합니다.
-  * `setAmbient`로 장면의 기본 밝기를 지정하며 야간 장면 연출에 사용할 수 있습니다.
-  * 한 프레임에 적용하는 광원 수는 `setMaxCount`(최대 64, 기본 32)로 조절하며, 카메라에서 가까운 순으로 선택됩니다. `setRange`로 지정한 거리보다 먼 광원은 제외됩니다.
+#### 4. 대용량 GLB 삭제 후 다시 불러올 때 엔진이 중단되던 현상 수정 [(이슈 #631)](https://github.com/EgisCorp/XDWorld/issues/631)
+- 여러 노드가 같은 메시를 함께 쓰는 GLB 를 불러올 때, 노드마다 만든 메시 사본이 해제되지 않아 메모리가 쌓이던 문제를 수정하였습니다.
 
-#### 2. 스포트라이트(방향성 광원) 기능 추가
-  * 점광원에 방향과 원뿔 각도를 지정해 특정 방향으로만 비추는 스포트라이트 기능이 추가되었습니다.
-  * `setDirection(key, yaw, pitch)`로 방위각(북쪽 0도, 시계 방향)과 기울기(위쪽 +, 아래쪽 -)를 지정합니다.
-  * `setCone(key, inner, outer)`로 원뿔 전체 각도를 지정합니다. 안쪽 각도까지는 최대 밝기를 유지하고 바깥 각도 쪽으로 갈수록 줄어듭니다.
-
-
-### 2.32.0 (2026/11/02)
-#### 1. Clipping Box 회전 기능 추가
-- `Module.setGizmoMode(1);` 을 통해 Clipping Box를 회전할 수 있도록 기능을 추가하였습니다.
-
-#### 2. 워커 CDN 경로 지원
-- 워커 파일을 CDN 경로를 통해 요청할 수 있도록 기능을 추가하였습니다.
-- 해당 기능은 **2.31.1 버전부터 지원합니다.**
-
-#### 3. 하이브리드 레이어 최대 레벨 초과 시 하위 타일이 간헐적으로 표출되지 않던 현상 수정
-  * `maxLevelOverlap: true` 사용 시 네트워크 지연으로 인해 하위 타일이 간헐적으로 만들어지지 않던 현상을 수정했습니다.
-
-#### 4. 물 흐름 폴리곤 선택 시 외곽선 표출
-  * 물 흐름 폴리곤(`createFlowPolygon`)을 선택하면 외곽선이 표시됩니다.
-  * 외곽선 표시는 `setRenderSelectSilhouette` 옵션 설정을 따릅니다.
-
-#### 5. 물 흐름 폴리곤 지형 영상 표출 시 폴리곤 경계에서 영상이 어긋나던 현상 수정
-  * `image_type = 3`(지형 영상) 사용 시 인접한 폴리곤의 경계에서 영상이 끊겨 보이던 현상을 수정했습니다.
-
-#### 6. 물 흐름 폴리곤 지형 영상 표출 성능 개선
-  * `image_type = 3`(지형 영상) 사용 시 지형이 바뀌지 않는 동안에는 지형을 다시 그리지 않도록 개선했습니다. 폴리곤이 많은 장면에서 렌더링 부하가 줄어듭니다.
-
-#### 7. 3D Tiles `지형 가림 해제` 기능 추가
-- 메시·스플랫·점구름이 그려진 화면 영역에서만 지형을 그리지 않습니다. 지형에 묻힌 자료도 그대로 보입니다.
-- 새 API는 다음과 같습니다. 전역 스위치와 레이어 스위치가 둘 다 켜져야 동작하고, 기본값은 꺼짐이라 기존 화면에는 영향이 없습니다.
-    - 전역: Module.XDESetTerrainMask(true/false), Module.XDEGetTerrainMask()
-    - 레이어: layer.setTileTerrainMask(true/false), layer.getTileTerrainMask()
-<table>
-  <tr>
-    <th>지형 가림 해제 끔 (메시를 30 m 묻은 화면)</th>
-    <th>지형 가림 해제 켬</th>
-  </tr>
-  <tr>
-    <td><img width="1920" height="889" alt="image" src="https://github.com/user-attachments/assets/ac87908c-a21c-4424-8c80-34cac090cb67" /></td>
-    <td><img width="1920" height="889" alt="image" src="https://github.com/user-attachments/assets/cc41d711-1d3c-41f3-97d6-29b57b47b142" /></td>
-  </tr>
-</table>
-
-#### 8. 조류흐름 방식 개선
-- 웹에서 png 생성 후 전달하는 방식에서 배열 전달 방식으로 변경
-- 엔진 내부에서 배열로 조류 흐름 가시화
-
-#### 9. 지구본 로드시 z-fighting 현상 수정
-
-#### 10. 후처리 효과 추가 - (https://sandbox.egiscloud.com/code/main.do?id=postprocess_render_effect)
-- SSAO 옵션 추가
-- Screen Space Fog 옵션
-
-#### 11. 장면기반 환경효과 추가 - (https://sandbox.egiscloud.com/code/main.do?id=effect_environment)
- - 시간대별 밤,낮,일조,일몰 환경표현 및 3D모델 그림자 연동
- - 맑음, 흐림, 비, 눈, 뇌우 기반 환경효과 적용
+#### 5. glTF(GLB) 반복 메시 인스턴싱 옵션 추가
+- 같은 메시를 여러 노드가 쓰는 경우 마지막 노드 위치 한 곳에만 표시되던 현상을 개선하기 위해 `loadFile` 에 `instancing` 옵션을 추가하였습니다.
+- `true` 로 설정하면 반복 메시를 한 번만 만들어 모든 노드 위치에 함께 그립니다. 기본값은 `false` 이며 기존과 같이 동작합니다.
+```javascript
+model.loadFile({
+    url: url,
+    type: "glb",
+    instancing: true // 같은 메시를 쓰는 모든 노드를 표시 (기본값 false)
+});
+```
+- 반복 배치된 메시는 클릭 선택, 그림자, 가시권 분석 대상에서 제외됩니다.
 
 
-### 2.32.2 (2026/11/13)
-#### 1. Fixed Curvature Plane Texture Brightness Error ([Issue #626](https://github.com/EgisCorp/XDWorld/issues/626))
-  * Fixed an issue where textures applied to planes created with `setCurvatureRect` appeared excessively bright or washed out.
+### 2.33.0 (2026/12/07)
+#### 1. Added 3D Tiles Clipping Box Support
+- Added support for applying clipping to 3D Tiles layers.
+- While polygon clipping is set at the object level (`object.setClipping`), 3D Tiles clipping is applied at the layer level because tiles are continuously created and destroyed depending on the view, making it impossible to maintain settings on individual objects.
+```javascript
+layer.setTileClipping(true); // Apply clipping to 3D Tiles layer
+layer.setTileClippingAlpha(0.3); // Afterimage alpha (0: hidden / 0–1: afterimage / 1: no clipping)
+```
+- The afterimage renders only the frontmost layer, preventing overlapping internal structures from showing. To view all layers cumulatively, enable WBOIT.
+```javascript
+Module.getOption().setEnableWBOIT(true);
+```
+- Fixed an issue where invisible surfaces were selectable when the afterimage alpha value was set to 0.
 
-#### 2. Improved Base Map Performance
-  - Resolved an issue where using base maps with a tile structure different from the engine's internal structure resulted in excessive requests and lower text legibility due to incorrect level selection.
-  - Reduced the number of requests by a factor of 9.23 and improved text resolution by requesting imagery at the appropriate zoom level.
+#### 2. Fixed High-Elevation Building Layer Display Issue [(Issue #629)](https://github.com/EgisCorp/XDWorld/issues/629)
+  * Fixed an issue where building layers in high-elevation areas disappeared depending on the camera direction.
 
+#### 3. Supported glTF TEXCOORD_1 and Higher [(Issue #630)](https://github.com/EgisCorp/XDWorld/issues/630)
+- Updated glTF rendering to follow the texture coordinate set specified in the baseColorTexture.texCoord attribute of glTF materials.
 
-### 2.32.1 (2026/11/03)
-#### 1. Added Point Light Feature
-  * Added a feature to illuminate terrain and buildings using point lights such as streetlights and light fixtures.
-  * Access the feature using `Module.getPointLightManager()`. Enable it via `setEnable(true)` and manage lights using `add`, `remove`, `setPosition`, `setColor`, `setIntensity`, and `setRadius`.
-  * Specify the base scene brightness using `setAmbient`, which can be used to render night scenes.
-  * Adjust the number of light sources applied per frame using `setMaxCount` (maximum 64, default 32); lights are prioritized by proximity to the camera. Lights farther than the distance specified by `setRange` are excluded.
+#### 4. Fixed Engine Crash When Reloading Large GLB Files After Deletion [(Issue #631)](https://github.com/EgisCorp/XDWorld/issues/631)
+- Fixed a memory leak issue where mesh copies created per node were not freed when loading GLB files containing shared meshes across multiple nodes, causing the engine to crash upon reloading.
 
-#### 2. Added Spotlight (Directional Light) Feature
-  * Added a spotlight feature that shines light in a specific direction by setting a direction and cone angle for point lights.
-  * Specify the azimuth (0 degrees north, clockwise) and tilt (positive upward, negative downward) using `setDirection(key, yaw, pitch)`.
-  * Specify the total cone angles using `setCone(key, inner, outer)`. Maximum intensity is maintained up to the inner angle and decreases toward the outer angle.
-
-
-### 2.32.0 (2026/11/02)
-#### 1. Added Clipping Box Rotation Feature
-- Added functionality to rotate Clipping Boxes via `Module.setGizmoMode(1);`.
-
-#### 2. Added Worker CDN Path Support
-- Added support for requesting worker files via CDN paths.
-- This feature is **supported starting from version 2.31.1.**
-
-#### 3. Fixed Issue Where Sub-tiles Were Intermittently Not Displayed When Exceeding Hybrid Layer Max Level
-  * Fixed an issue where sub-tiles were intermittently not generated due to network delays when using `maxLevelOverlap: true`.
-
-#### 4. Displayed Outlines When Selecting Water Flow Polygons
-  * Outlines are now displayed when a water flow polygon (`createFlowPolygon`) is selected.
-  * Outline rendering follows the `setRenderSelectSilhouette` option setting.
-
-#### 5. Fixed Discontinuous Imagery at Water Flow Polygon Boundaries
-  * Fixed an issue where imagery appeared misaligned at the boundaries of adjacent polygons when using `image_type = 3` (terrain imagery).
-
-#### 6. Improved Rendering Performance for Water Flow Polygon Terrain Imagery
-  * Improved rendering performance so that terrain is not redrawn while the terrain remains unchanged when using `image_type = 3` (terrain imagery). This reduces rendering load in scenes with many polygons.
-
-#### 7. Added 3D Tiles `Disable Terrain Occlusion` Feature
-- Hides terrain only in screen areas where meshes, splats, or point clouds are rendered. Data buried beneath the terrain remains visible.
-- The new APIs are as follows. Both the global switch and layer switch must be enabled to operate. The default value is off, preserving existing displays.
-    - Global: Module.XDESetTerrainMask(true/false), Module.XDEGetTerrainMask()
-    - Layer: layer.setTileTerrainMask(true/false), layer.getTileTerrainMask()
-<table>
-  <tr>
-    <th>Disable Terrain Occlusion Off (Mesh buried by 30 m)</th>
-    <th>Disable Terrain Occlusion On</th>
-  </tr>
-  <tr>
-    <td><img src="https://github.com/avamk2/XDWorld_WebGL/releases/download/pr-assets/terrain-mask-before.png" width="100%"></td>
-    <td><img src="https://github.com/avamk2/XDWorld_WebGL/releases/download/pr-assets/terrain-mask-after.png" width="100%"></td>
-  </tr>
-</table>
-
-#### 8. Improved Tidal Flow Processing
-- Changed the implementation from passing web-generated PNGs to passing arrays directly.
-- Visualizes tidal flow internally within the engine using arrays.
-
-#### 9. Fixed Z-fighting Issue During Globe Loading
-
-#### 10. Added Post-Processing Effects - (https://sandbox.egiscloud.com/code/main.do?id=postprocess_render_effect)
-- Added SSAO option
-- Added Screen Space Fog option
-
-#### 11. Added Scene-Based Environmental Effects - (https://sandbox.egiscloud.com/code/main.do?id=postprocess_render_effect)
- - Added environmental rendering for day, night, sunrise, and sunset by time of day, integrated with 3D model shadows
- - Applied environmental effects for clear, cloudy, rainy, snowy, and thunderstorm conditions
+#### 5. Added glTF (GLB) Repeated Mesh Instancing Option
+- Added the `instancing` option to `loadFile` to improve an issue where meshes shared by multiple nodes were displayed only at the last node's location.
+- When set to `true`, repeated meshes are created only once and rendered across all node locations. The default value is `false`, maintaining the previous behavior.
+```javascript
+model.loadFile({
+    url: url,
+    type: "glb",
+    instancing: true // Display all nodes sharing the same mesh (default: false)
+});
+```
+- Repeatedly instanced meshes are excluded from click selection, shadows, and viewshed analysis.
 
 ---
 
