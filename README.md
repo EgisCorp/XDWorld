@@ -53,6 +53,14 @@
 > * `stable` : 안정화된 정기 배포 버전
 > * `latest` : 최신 배포 버전 (핫픽스 포함)
 
+### 2.33.1 (2026/12/10)
+#### 1. 지형 요청 중단 오류 수정
+- 지구본에서 저고도로 하강할 때 지형 데이터 요청이 중단되어 지형이 흰색으로 표시되는 현상을 수정하였습니다.
+
+#### 2. GeoParquet 기능 추가
+- GeoParquet 데이터 지원 기능을 추가하였습니다.
+
+
 ### 2.33.0 (2026/12/07)
 #### 1. 3D Tiles 클리핑 박스 지원
 - 3D Tiles 레이어에도 클리핑이 적용되도록 추가하였습니다.
@@ -87,6 +95,14 @@ model.loadFile({
 });
 ```
 - 반복 배치된 메시는 클릭 선택, 그림자, 가시권 분석 대상에서 제외됩니다.
+
+
+### 2.33.1 (2026/12/10)
+#### 1. Fixed Terrain Request Interruption Error
+- Fixed an issue where terrain data requests were interrupted when descending to low altitudes on the globe, causing the terrain to appear white.
+
+#### 2. Added GeoParquet Support
+- Added support for GeoParquet data.
 
 
 ### 2.33.0 (2026/12/07)
